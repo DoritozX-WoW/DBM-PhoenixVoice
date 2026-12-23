@@ -1,3 +1,5 @@
+.release/
+.upstream/
 __pycache__/
 *.zip
 *.pyc

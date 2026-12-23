@@ -2,10 +2,10 @@
 ## AllowLoadGameType: camelot
 ## Category: DBM
 ## Title: DBM - Phoenix Voice (Forever)
-## Title-zhCN: DBM - 凤凰之翼语音增强（无限）
+## Title-zhCN: DBM 凤凰之翼语音版（无限服独立扩展）
 ## Notes-zhCN: 非官方扩展。深穴和海加尔山中文点名，深穴隐藏首领开场计时、分担和离群复报。输入 /dbmpos 查看。
 ## Author: DoritozX
-## Version: 1.0.0-local
+## Version: 1.0.0
 ## RequiredDeps: DBM-Core
 ## DefaultState: enabled
 ## LoadOnDemand: 0

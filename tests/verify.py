@@ -11,7 +11,7 @@ addon=Path(sys.argv[2]) if len(sys.argv)>2 else tests.parent/name
 raid='DBM-Raids-Forever'
 def read(p):return p.read_text(encoding='utf-8-sig')
 def files(folder):
- return [folder/q.strip().split(' [')[0] for q in read(folder/(folder.name+'.toc')).splitlines() if q.strip().split(' [')[0].endswith('.lua')]
+ return [folder/q.strip().split(' [')[0].replace('\\','/') for q in read(folder/(folder.name+'.toc')).splitlines() if q.strip().split(' [')[0].endswith('.lua')]
 code=files(addon)
 assert code[-1].name=='Bootstrap.lua'
 assert '## RequiredDeps: DBM-Core' in read(addon/(name+'.toc'))
@@ -102,20 +102,23 @@ assert len(banks)==25,banks
 clips={'self',*(f'p{i}' for i in range(1,5)),*(f'g{i}s{j}' for i in range(1,9) for j in range(1,6))}
 audio={f'{bank}/{c}.ogg' for c in clips for bank in banks|{'chaos2','charm2','finale2'}}|{f'separation/{s}.ogg' for s in ['doom','chaos','both']}
 assert len(audio)==1263
-for pack in (addon,a/'DBM-VPWOP'):
+w=a/'DBM-VPWOP'
+adapted=(w/'DBM-VPWOP.toc').is_file() and 'X-WOP-PositionVoice: 1' in read(w/'DBM-VPWOP.toc')
+for pack in ([addon,w] if adapted else [addon]):
+ assert {p.relative_to(pack/'PositionVoice').as_posix() for p in (pack/'PositionVoice').rglob('*.ogg')} >= audio
  for path in audio:
   data=(pack/'PositionVoice'/path).read_bytes()
   assert data.startswith(b'OggS') and b'vorbis' in data[:100],path
  print(pack.name,len(audio),'positional audio files OK')
-w=a/'DBM-VPWOP'
-toc=read(w/'DBM-VPWOP.toc')
-assert 'X-WOP-PositionVoice: 1' in toc and 'X-DBM-Voice-Version: 21' in toc
 lua=LuaRuntime(unpack_returned_tuples=True)
 lua.execute('priv={GetPrototype=function(self,n)return DBM end};DBM={Options={ChosenVoicePack2="WOP",ShowReminders=true},VoiceVersions={WOP=21},IsNoneValue=function()return false end};')
 for fn in ['VoicePackSounds.lua','VoicePacks.lua']:
  lua.execute(read(next(core.rglob(fn))),'DBM-Core',lua.globals().priv)
 lua.execute('DBM:CheckVoicePackVersion("WOP");assert(priv.swFilterDisabled==21 and not priv.voiceSessionDisabled);assert(DBM:GetVoicePackSounds().gathershare==0)')
 sounds=list(lua.eval('DBM:GetVoicePackSounds()').keys())
-assert all((w/(i+'.ogg')).is_file() for i in sounds)
-assert all((w/f'count/{i}.ogg').is_file() for i in range(1,12))
-print('Native WOP registry OK:',len(sounds),'regular sounds, 11 countdown sounds')
+print('DBM voice registry OK:',len(sounds),'regular sounds')
+if adapted:
+ assert 'X-DBM-Voice-Version: 21' in read(w/'DBM-VPWOP.toc')
+ assert all((w/(i+'.ogg')).is_file() for i in sounds)
+ assert all((w/f'count/{i}.ogg').is_file() for i in range(1,12))
+ print('Native WOP registry OK:',len(sounds),'regular sounds, 11 countdown sounds')

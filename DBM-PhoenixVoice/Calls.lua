@@ -267,7 +267,7 @@ function ns.attachCalls(um)
                 if wop() then
                     notify("凤凰之翼原声试听 · 集合分担")
                     PlaySoundFile("Interface\\AddOns\\DBM-VPWOP\\gathershare.ogg",channel())
-                else notify("当前没有启用本地 WOP 语音包。") end
+                else notify("此扩展不含 WOP 原声，输入 /dbmpos test 试听自带点名。") end
             elseif lookup[arg] then
                 g,n=tonumber(g) or 2,tonumber(n) or 3
                 if g<1 or g>8 or n<1 or n>5 then notify("队号 1 至 8，队内位置 1 至 5") return end
@@ -286,12 +286,12 @@ function ns.attachCalls(um)
         else
             local count=0
             for _ in pairs(active) do count=count+1 end
-            notify("独立模块 1.0.0 · "..(wop() and "凤凰之翼 WOP" or "原版点名").."  ·  "..status.."  ·  "..count.."/"..expected.." 项注册。只在深穴或海山注册。")
+            notify("独立模块 1.0.0 · "..(wop() and "凤凰之翼 WOP" or "自带中文点名").."  ·  "..status.."  ·  "..count.."/"..expected.." 项注册。只在深穴或海山注册。")
             if lookup.doom and lookup.chaos then
                 local function label(e) return enabled(e) and "|cff52dd87开|r" or "|cffbbbbbb关|r" end
                 notify("老九点名开关 · 末日印记 "..label(lookup.doom).."  混沌标记 "..label(lookup.chaos))
             end
-            notify("/dbmpos test wop 原声试听   /dbmpos test 双点名试听   /dbmpos test soul 2 3 灵魂试听")
+            notify("/dbmpos test 双点名试听   /dbmpos range 离群检测   /dbmpos test soul 2 3 灵魂试听")
             notify("/dbmpos roster 查队序   /dbmpos list 技能开关   /dbmpos refresh 刷新")
             notify("在 DBM 对应首领的杂项中调整中文点名。已有个人提醒时，自己沿用 DBM 的原声。")
         end
