@@ -127,10 +127,9 @@ function ns.attachSeparation(um, lookup, enabled, wop, channel, path, notify, pl
                     v=mark
                     state[tag]=v
                     local paired=tag=="chaos" and enabled(lookup.doom)
-                    local length
-                    if wop() then length=paired and 2.45 or 1.23
-                    else length=tag=="doom" and 1.84 or (paired and 3.74 or 1.85) end
-                    quiet=math.max(quiet,now+length)
+                    if not ns.queuedBoss(um) then
+                        quiet=math.max(quiet,now+ns.nativeQuiet(e,paired))
+                    end
                 elseif mark.token~=v.token then
                     v.since=nil
                     v.token=mark.token
@@ -155,7 +154,7 @@ function ns.attachSeparation(um, lookup, enabled, wop, channel, path, notify, pl
                 if now-v.since>=hold then ready[tag]=v end
             else v.since=nil end
         end
-        if now<quiet then return end
+        if now<quiet or not ns.queue.idle(now) then return end
         local tag=ready.doom and "doom" or ready.chaos and "chaos"
         if not tag then return end
         if ready.doom and ready.chaos and ready.doom.token==ready.chaos.token then
@@ -164,6 +163,7 @@ function ns.attachSeparation(um, lookup, enabled, wop, channel, path, notify, pl
             ready.chaos.spoken=true
         else ready[tag].spoken=true end
         quiet=now+1.10
+        ns.queue.reserve(now,1.10)
         local ok=PlaySoundFile(path("separation",tag),channel())
         if ok then spoken=spoken+1 else reason="复报音频无法播放" end
     end

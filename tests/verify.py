@@ -41,12 +41,13 @@ def run(style,order):
   DBM.Debug=nop
   DBM.GetProfileID=function()return "example",profile,"Spec" end
   DBM.ModLists={["DBM-Raids-Forever"]={"Umbrinoth"}}
-  DBMRaidsForever_AllSavedVars={example={Umbrinoth={{ForeverPos1295704=false,ForeverPos1295767=true,ForeverPosSeparated=true}}}}
+  DBMRaidsForever_AllSavedVars={example={Umbrinoth={{ForeverPosClassUmbrinoth=true,ForeverPos1295704=false,ForeverPos1295767=true,ForeverPosSeparated=true}}}}
   ''')
  def loadMods():
   for src in mods:exe(src)
  def loadAddon():
   ns=lua.table()
+  G.voice=ns
   for file in code:exe(read(file),name,ns)
  if order=='late':
   loadMods()
@@ -61,12 +62,13 @@ def run(style,order):
   if order=='profile':
    exe('''SlashCmdList.DBMFOREVERPOSITION("")
    local u=DBM.mods.Umbrinoth
-   assert(u.Options.ForeverPos1295704==false and u.Options.ForeverPos1295767 and u.Options.ForeverPosSeparated)
+   assert(u.Options.ForeverPosClassUmbrinoth and u.Options.ForeverPos1295704==false and u.Options.ForeverPos1295767 and u.Options.ForeverPosSeparated)
    for i=1,15 do frames[2]:OnUpdate(4) end
    assert(not live['player:1295704'] and live['player:1295767'].soundFileName:find("chaos\\\\g1s3.ogg",1,true))
    profile=2
    DBM:LoadModOptions("DBM-Raids-Forever",false,false)
    for i=1,15 do frames[2]:OnUpdate(4) end
+   assert(not u.Options.ForeverPosClassUmbrinoth)
    assert(live['player:1295704'] and live['player:1295767'].soundFileName:find("chaos2\\\\g1s3.ogg",1,true))
    profile=1
    DBM:LoadModOptions("DBM-Raids-Forever",false,false)
@@ -75,7 +77,7 @@ def run(style,order):
    print('Native DBM LoadModOptions + dual profiles OK')
    return
   elif order=='manual':
-   exe('SlashCmdList.DBMFOREVERPOSITION("test"); assert(loaded and #plays==2); plays={}')
+   exe('SlashCmdList.DBMFOREVERPOSITION("test"); drain(); assert(loaded and #plays==2); plays={}')
   elif order=='legacy':
    exe('SlashCmdList.DBMFOREVERPOSITION=nop; loadRaid();assert(not next(opts) and #frames==1 and SlashCmdList.DBMFOREVERPOSITION==nop)')
    return
@@ -87,11 +89,12 @@ def run(style,order):
    return
   else:
    exe('loadRaid()')
- exe('frames[1]:OnEvent("ADDON_LOADED","DBM-Raids-Forever"); assert(not frames[1].ADDON_LOADED and #frames==3);f=frames[2];s=frames[3]')
+ exe('frames[1]:OnEvent("ADDON_LOADED","DBM-Raids-Forever"); assert(not frames[1].ADDON_LOADED and #frames==4);f=frames[2];q=frames[3];s=frames[4]')
  exe(read(tests/'registration.lua'))
+ exe(read(tests/'queue.lua'))
  exe(read(tests/'range.lua'))
  if style=='wop':
-  exe('SlashCmdList.DBMFOREVERPOSITION("test wop");assert(plays[#plays]:find("gathershare.ogg",1,true))')
+  exe('combat=false;lock=false;SlashCmdList.DBMFOREVERPOSITION("test wop");drain();assert(plays[#plays]:find("gathershare.ogg",1,true))')
  print(style,order,'OK registration/cleanup',G.adds,G.removes)
 for style in ('default','wop','other'):
  for order in ('auto','manual','late'):run(style,order)

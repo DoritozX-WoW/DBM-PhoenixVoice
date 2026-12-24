@@ -5,6 +5,19 @@ for i=1,40 do members[i]=math.ceil(i/5) end
 function GetInstanceInfo() return nil,nil,nil,nil,nil,nil,nil,map end
 function Group() return raid>0 end
 IsInRaid=Group
+now=1
+function GetTime()return now end
+function UnitClass(u)
+ if u=="raid4" then return nil,nil end
+ if u=="raid5" then return "法师","MAGE" end
+ return "牧师","PRIEST"
+end
+function drain()
+ for i=1,15 do
+  now=now+3
+  if frames[3] and frames[3].shown then frames[3]:OnUpdate(3) end
+ end
+end
 function UnitName(id) return id end
 function UnitIsUnit(id) return id=="raid"..me end
 function UnitExists(id) return id~=absent end

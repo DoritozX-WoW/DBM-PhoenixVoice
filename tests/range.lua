@@ -1,4 +1,4 @@
-now=1;raid=10;party=0;map=3052;me=3;combat=true;lock=true
+now=now+40;raid=10;party=0;map=3052;me=3;combat=true;lock=true
 function GetTime() return now end
 function UnitIsDeadOrGhost(u) return u==dead end
 function UnitIsConnected(u) return u~=offline end
@@ -44,4 +44,4 @@ UnitDistanceSquared=function(u)return u=='raid1' and 100 or 4,true end;wait(.66)
 begin();option('Separated',false);positions.raid1=12;wait(4);assert(#plays==0);option('Separated',true)
 begin();positions.raid1=12;wait(4);assert(sounded(1,'doom'));targets[D]=nil;wait(12);expires=now+10;targets[D]='raid1';wait(3);assert(sounded(2,'doom'))
 begin();targets[C]='raid5';positions.raid5=9;wait(4);assert(sounded(1,'chaos'));DBM.DBM_Wipe('DBM_Wipe',DBM.mods.Umbrinoth);assert(not s.shown)
-SlashCmdList.DBMFOREVERPOSITION('range');SlashCmdList.DBMFOREVERPOSITION('test range');assert(sounded(2,'doom'))
+SlashCmdList.DBMFOREVERPOSITION('range');SlashCmdList.DBMFOREVERPOSITION('test range');drain();assert(sounded(2,'doom'))

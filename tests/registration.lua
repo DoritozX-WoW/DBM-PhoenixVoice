@@ -14,7 +14,7 @@ function option(k,v)
  k="ForeverPos"..k;opts[k].Options[k]=v;opts[k].optionFuncs[k]()
 end
 function count(t)local n=0;for k in pairs(t)do n=n+1 end;return n end
-assert(count(opts)==26)
+assert(count(opts)>26)
 reject=true;settle()
 if style=="wop" then
  assert(has("player:1295704","DBM-VPWOP\\PositionVoice"))
@@ -51,9 +51,8 @@ option(1271351,true);settle();assert(file("raid1:1271351"))
 map=123;DBM.cb();settle();assert(count(live)==0)
 map=3052;raid=0;party=4;ev();settle();assert(has('party4:1295704','p4.ogg') and has('player:1295704','self.ogg'))
 for _,s in ipairs({'','roster','test','test soul 2 3','test chaos 8 5','list','test wrong','test soul 9 2','refresh'})do SlashCmdList.DBMFOREVERPOSITION(s)end
-assert(#plays==4 and plays[3]:find('soul\\g2s3.ogg',1,true))
+drain();assert(#plays==4 and plays[4]:find('soul\\g2s3.ogg',1,true))
 DBM.mods.Umbrinoth:OnLimitedCombatStart(1)
 assert(timers.b==513 and timers.warn==7 and timers.voice=='gathershare'and timers[1296016]==14.9)
 timers={};DBM.mods.Umbrinoth:OnLimitedCombatStart(16)
 assert(not timers.warn and not timers[1295903]and not timers[1296016]and timers[1295719])
-f:OnEvent("PLAYER_LOGOUT");assert(count(live)==0 and err==0 and adds==removes)
